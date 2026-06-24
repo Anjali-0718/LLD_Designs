@@ -2,7 +2,6 @@
 #include <vector>
 #include <string>
 #include <algorithm>
-
 using namespace std;
 
 class INotification {
@@ -212,28 +211,23 @@ class NotificationEngine : public IObserver {
 private:
     NotificationObservable* notificationObservable;
     vector<INotificationStrategy*> notificationStrategies;
-
 public:
     NotificationEngine() {
         this->notificationObservable = NotificationService::getInstance()->getObservable();
         notificationObservable->addObserver(this);
     }
-
     NotificationEngine(NotificationObservable* observable) {
         this->notificationObservable = observable;
     }
-
     void addNotificationStrategy(INotificationStrategy* ns) {
         this->notificationStrategies.push_back(ns);
     }
-
     void update() override {
         string notificationContent = notificationObservable->getNotificationContent();
         for(const auto notificationStrategy : notificationStrategies) {
             notificationStrategy->sendNotification(notificationContent);
         }
     }
-    
     ~NotificationEngine() {
         for(auto ns : notificationStrategies) {
             delete ns;
@@ -242,21 +236,16 @@ public:
 };
 
 int main() {
-    NotificationService* notificationService = NotificationService::getInstance();
-   
+    NotificationService* notificationService = NotificationService::getInstance(); 
     Logger* logger = new Logger();
     NotificationEngine* notificationEngine = new NotificationEngine();
-
-    notificationEngine->addNotificationStrategy(new EmailStrategy("random.person@gmail.com"));
+    notificationEngine->addNotificationStrategy(new EmailStrategy("anjali.person@gmail.com"));
     notificationEngine->addNotificationStrategy(new SMSStrategy("+91 9876543210"));
     notificationEngine->addNotificationStrategy(new PopUpStrategy());
-
     INotification* notification = new SimpleNotification("Your order has been shipped!");
     notification = new TimestampDecorator(notification);
     notification = new SignatureDecorator(notification, "Customer Care");
-    
     notificationService->sendNotification(notification);
-
     delete logger;
     delete notificationEngine;
     return 0;
